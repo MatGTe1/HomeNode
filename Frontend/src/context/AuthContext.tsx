@@ -22,7 +22,7 @@ export default function AuthProvider({children} : {children:ReactNode}) {
     const [user, setUser] = useState<User | null>(null);
 
     useEffect(()=>{
-        const savedUser = localStorage.getItem("tech_shop_user");
+        const savedUser = localStorage.getItem("homenode_user");
         if(savedUser){
             const parsedUser = JSON.parse(savedUser);
             setUser(parsedUser);
@@ -41,7 +41,7 @@ export default function AuthProvider({children} : {children:ReactNode}) {
             }
 
             setUser(userData)
-            localStorage.setItem("tech_shop_user",JSON.stringify(userData));
+            localStorage.setItem("homenode_user",JSON.stringify(userData));
         } catch (error){
             console.error("Error while decoding token ", error);
         }
@@ -80,7 +80,7 @@ export default function AuthProvider({children} : {children:ReactNode}) {
     }
 
     async function logout() {
-        localStorage.removeItem("tech_shop_user");
+        localStorage.removeItem("homenode_user");
         setUser(null);
     } 
 

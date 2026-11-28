@@ -9,5 +9,7 @@ namespace HomeNodeAPI.Data
         public HomeNodeDbContext(DbContextOptions<HomeNodeDbContext> options) : base(options) 
         {
         }
+
+        public DbSet<Device> Devices { get; set; }
     }
 }
