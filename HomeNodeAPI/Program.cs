@@ -1,5 +1,6 @@
 using HomeNodeAPI.Data;
 using HomeNodeAPI.Models;
+using HomeNodeAPI.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,8 @@ builder.Services.AddAuthentication(options =>
             ValidateIssuerSigningKey = true,
         };
     });
+
+builder.Services.AddSingleton<MqttService>();
 
 var app = builder.Build();
 

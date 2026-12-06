@@ -102,6 +102,10 @@ namespace HomeNodeAPI.Migrations
                     b.Property<bool>("IsOn")
                         .HasColumnType("bit");
 
+                    b.Property<string>("MqttTopic")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

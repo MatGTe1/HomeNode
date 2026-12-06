@@ -1,5 +1,6 @@
 ﻿using HomeNodeAPI.Data;
 using HomeNodeAPI.Models;
+using HomeNodeAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +15,12 @@ namespace HomeNodeAPI.Controllers
     public class DeviceController : ControllerBase
     {
         private readonly HomeNodeDbContext _context;
+        private readonly MqttService _mqttService;
 
-        public DeviceController(HomeNodeDbContext context)
+        public DeviceController(HomeNodeDbContext context, MqttService mqttService)
         {
             _context = context;
+            _mqttService = mqttService;
         }
 
         [HttpGet]
@@ -34,6 +37,7 @@ namespace HomeNodeAPI.Controllers
             {
                 Name = dto.Name,
                 Type = dto.Type,
+                MqttTopic = dto.MqttTopic,
                 IpAddress = dto.IpAddress
             };
 
@@ -53,7 +57,8 @@ namespace HomeNodeAPI.Controllers
 
             device.Name = dto.Name;
             device.Type = dto.Type;
-            device.IpAddress = dto.IpAddress;
+            device.MqttTopic = dto.MqttTopic;
+            device.IpAddress = dto.IpAddress ?? string.Empty;
 
             await _context.SaveChangesAsync();
             return Ok(device);
@@ -70,6 +75,24 @@ namespace HomeNodeAPI.Controllers
             _context.Devices.Remove(device);
             await _context.SaveChangesAsync();
             return NoContent();
+        }
+
+        [HttpPatch("{id}/state")]
+        public async Task<IActionResult> UpdateState(int id, [FromBody] bool isOn)
+        {
+            var device = await _context.Devices.FindAsync(id);
+            if (device == null) return NotFound();
+
+            if (string.IsNullOrWhiteSpace(device.MqttTopic))
+                return BadRequest("Device has no MQTT topic configured.");
+
+            device.IsOn = isOn;
+            await _context.SaveChangesAsync();
+
+            var payload = isOn ? "ON" : "OFF";
+            await _mqttService.PublishAsync(device.MqttTopic, payload);
+
+            return Ok(device);
         }
     }
 }
